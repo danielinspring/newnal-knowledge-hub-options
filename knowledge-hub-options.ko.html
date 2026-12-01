@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>newnal-ai-hub: Onyx, WeKnora, 우리 저장소</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ffffff;
+    --panel: #eef1f4;
+    --ink: #1d2733;
+    --muted: #5e6b78;
+    --rule: #d5dbe1;
+    --accent: #1f5fad;
+    --accent-soft: #e4edf8;
+    --gap: #9a4a16;
+    --serif: "IBM Plex Sans KR", "IBM Plex Sans", system-ui, sans-serif;
+    --sans: "IBM Plex Sans KR", "IBM Plex Sans", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.65 var(--sans);
+    word-break: keep-all;
+  }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  code {
+    font: 400 0.86em/1 var(--mono);
+    background: var(--panel);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+
+  .page { max-width: 1120px; margin: 0 auto; padding: 56px 28px 80px; }
+  .prose { max-width: 68ch; }
+
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0; }
+  h1 { font-size: 2.05rem; letter-spacing: -0.02em; max-width: 16em; }
+  h2 { font-size: 1.45rem; margin-bottom: 0.4rem; }
+  h3 { font-size: 1.08rem; font-weight: 500; }
+  p { margin: 0 0 0.9rem; }
+
+  .meta { color: var(--muted); font-size: 0.9rem; margin: 14px 0 28px; }
+  .answer {
+    border-left: 3px solid var(--accent);
+    padding: 4px 0 4px 18px;
+    font-size: 1.07rem;
+  }
+  .answer p:last-child { margin-bottom: 0; }
+
+  section { margin-top: 64px; }
+  .lede { color: var(--muted); margin-bottom: 22px; }
+
+  /* Flow diagram: the one memorable element */
+  .flows { display: grid; gap: 14px; }
+  .flow {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 18px;
+    align-items: center;
+    padding: 18px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+  .flow.ours { border-color: var(--accent); background: var(--accent-soft); }
+  .flow-name { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; }
+  .flow-name small { display: block; font: 400 0.82rem/1.3 var(--sans); color: var(--muted); margin-top: 3px; }
+  .lane {
+    display: grid;
+    grid-template-columns: 1.1fr auto 1.3fr auto 1.3fr auto 0.8fr;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .node {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .node b { display: block; font-weight: 600; font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
+  .node.store { border-width: 2px; border-color: var(--ink); }
+  .flow.ours .node.store { border-color: var(--accent); }
+  .arrow { align-self: center; color: var(--muted); font-size: 1.1rem; }
+  .flow-note { grid-column: 2; font-size: 0.86rem; color: var(--muted); margin: -4px 0 0; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-top: 2px solid var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 820px; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--rule); }
+  thead th { font-weight: 600; font-size: 0.88rem; background: var(--paper); position: sticky; top: 0; }
+  thead th.ours, td.ours { background: var(--accent-soft); }
+  tbody th { font-weight: 500; width: 19%; }
+  tr.group th {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1rem;
+    padding-top: 24px;
+    border-bottom: 1px solid var(--ink);
+    background: var(--paper);
+  }
+  td.ours { border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+
+  /* Fit marks */
+  .fit { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; white-space: nowrap; }
+  .fit::before {
+    content: "";
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    flex: none;
+  }
+  .fit.yes::before { background: currentColor; }
+  .fit.part::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .fit.build { color: var(--gap); }
+  .fit.build::before { border-style: dashed; }
+  .fit.no { color: var(--muted); }
+  .fit + .why { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 4px; line-height: 1.4; }
+  .legend { display: flex; flex-wrap: wrap; gap: 20px; font-size: 0.86rem; margin: 0 0 14px; color: var(--muted); }
+  .legend .fit { font-weight: 400; color: var(--ink); }
+  .legend .fit.build { color: var(--gap); }
+  .legend .fit.no { color: var(--muted); }
+
+  .controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .controls button {
+    font: 500 0.86rem var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  .controls button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* When to pick */
+  .picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .pick h3 { margin-bottom: 8px; }
+  .pick ul { margin: 0; padding-left: 1.1em; }
+  .pick li { margin-bottom: 6px; }
+  .pick.ours h3 { color: var(--accent); }
+
+  .open { background: var(--panel); border-radius: 8px; padding: 22px 26px; }
+  .open ol { margin: 8px 0 0; padding-left: 1.3em; }
+  .open li { margin-bottom: 8px; }
+
+  details { border-top: 1px solid var(--rule); padding: 12px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--rule); }
+  summary { cursor: pointer; font-weight: 500; }
+  details ul { margin: 10px 0 2px; padding-left: 1.2em; font-size: 0.92rem; }
+  details li { margin-bottom: 5px; }
+
+  footer { margin-top: 56px; font-size: 0.85rem; color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .page { padding: 36px 18px 60px; }
+    h1 { font-size: 1.7rem; }
+    .flow { grid-template-columns: 1fr; }
+    .flow-note { grid-column: 1; }
+    .lane { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); justify-self: start; margin-left: 14px; }
+    .picks { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .controls { display: none; }
+    .page { padding: 0; }
+    section { break-inside: avoid-page; }
+    thead th { position: static; }
+    .table-wrap { overflow: visible; }
+    table { min-width: 0; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header>
+    <h1>newnal-ai-hub: Onyx, WeKnora, 우리 저장소 중 무엇을 쓸까</h1>
+    <p class="meta">newnal-ai-hub 설계 노트. 2026년 12월 1일 각 프로젝트 README와 문서를 기준으로 확인했다. 우리 안은 아직 설계이고 구현되지 않았다. 이 문서는 자체 호스팅 설치만 비교한다. Onyx Cloud와 WeKnora의 위챗 호스팅은 범위 밖이다. <a href="knowledge-hub-options.html">English</a></p>
+    <div class="answer prose">
+      <p>Onyx와 WeKnora는 둘 다 자체 호스팅이 되고, 여기서 비교하는 것은 그 버전이다. Onyx Community Edition(MIT)은 Docker, Kubernetes, Helm으로 띄우며 에어갭도 된다. WeKnora(MIT, 제품 전체)는 Docker Compose, Helm, 또는 Lite 단일 바이너리로 띄운다. 둘 다 색인과 문서는 우리가 운영하는 기계에 남고, 모델은 우리가 고른다. Ollama나 vLLM처럼 로컬로 돌리거나, 연결한 API를 쓴다.</p>
+      <p>차이는 그 상자가 무엇을 저장하고 누가 답하느냐다. <strong>Onyx</strong>는 조각을 저장하고 그 조각으로 답한다. <strong>WeKnora</strong>는 거기에 더해 서로 연결된 위키를 쓴다. <strong>우리 저장소</strong>는 위키를 git의 마크다운으로 두고, 각자 쓰는 코딩 에이전트가 답한다. 애플리케이션 서버는 우리가 운영하지 않는다. 파일은 GitHub가 보관한다.</p>
+      <p>추천은 우리 저장소다. 나머지 둘을 자체 호스팅하면 데이터를 우리 환경에 두는 목적은 달성된다. 그래도 에이전트가 읽는 파일, 원본이 사라져도 남는 사본, 페이지 담당자의 검토는 생기지 않는다. 나중에 사내망에서 브라우저 채팅이 필요하면 자체 호스팅 Onyx가 대안이다.</p>
+    </div>
+  </header>
+
+  <section aria-labelledby="flows-h">
+    <h2 id="flows-h">지식이 어디에 있고, 누가 답하나</h2>
+    <p class="lede prose">각 줄에서 테두리가 두꺼운 칸이 정본이다. 이 노트에서 그 칸의 위치가 나머지를 정한다.</p>
+
+    <div class="flows">
+      <div class="flow">
+        <div class="flow-name">Onyx<small>자체 호스팅 Community Edition</small></div>
+        <div class="lane">
+          <div class="node"><b>가져오는 곳</b>커넥터 50개 이상. 기본 30분마다 동기화</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node store"><b>보관</b>우리 기계의 키워드·벡터 색인에 조각으로</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node"><b>답변</b>옆에 띄운 모델, 또는 연결한 API. 웹 채팅, Slack 봇, MCP</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node"><b>읽는 사람</b>우리 인스턴스 계정</div>
+        </div>
+        <p class="flow-note">질문할 때마다 조각을 다시 찾는다. 쌓여 가는 위키 층은 없다.</p>
+      </div>
+
+      <div class="flow">
+        <div class="flow-name">WeKnora<small>자체 호스팅, MIT, 제품 전체</small></div>
+        <div class="lane">
+          <div class="node"><b>가져오는 곳</b>Notion, Confluence, GitLab, 페이슈, RSS, 업로드</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node store"><b>보관</b>조각과 LLM이 쓴 위키 페이지. 우리 기계의 데이터베이스</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node"><b>답변</b>옆에 띄운 모델, 또는 연결한 API. 웹 UI, 메신저 봇, MCP</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node"><b>읽는 사람</b>워크스페이스 멤버, 역할별</div>
+        </div>
+        <p class="flow-note">위키는 시간이 갈수록 쌓인다. 다만 WeKnora 데이터베이스의 행이고, UI나 API로 읽는다.</p>
+      </div>
+
+      <div class="flow ours">
+        <div class="flow-name">우리 저장소<small>제안 중인 newnal-ai-hub</small></div>
+        <div class="lane">
+          <div class="node"><b>가져오는 곳</b>공개 Slack, 공유 Notion, Drive 폴더, GitHub, 문서 URL. 허용 목록만</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node store"><b>보관</b>마크다운 위키, 원본 사본, 담당자. 비공개 git 저장소</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node"><b>답변</b>각자 쓰는 Claude Code, Codex, Cursor, OpenCode</div>
+          <div class="arrow" aria-hidden="true">&rarr;</div>
+          <div class="node"><b>읽는 사람</b>GitHub 조직 멤버, clone으로</div>
+        </div>
+        <p class="flow-note">에이전트가 파일을 직접 읽는다. 수정은 pull request이고, 페이지 담당자가 승인한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fit-h">
+    <h2 id="fit-h">우리가 필요하다고 정한 것과 맞는지</h2>
+    <p class="lede prose">브레인스토밍에서 이미 정한 요구다. 표시는 그 기능이 기본으로 얼마나 들어 있는지를 말하고, 아래 줄이 이유다.</p>
+    <div class="legend" aria-label="범례">
+      <span class="fit yes">있음</span>
+      <span class="fit part">일부</span>
+      <span class="fit build">직접 만들어야 함</span>
+      <span class="fit no">맞지 않음</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">요구</th><th scope="col">Onyx</th><th scope="col">WeKnora</th><th scope="col" class="ours">우리 저장소</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">공개 Slack 채널과 공유 파일 수집</th>
+            <td><span class="fit yes">있음</span><span class="why">Slack을 색인하는 커넥터가 있다.</span></td>
+            <td><span class="fit build">직접 만들어야 함</span><span class="why">Slack은 질문하는 채널이지, 데이터를 가져오는 출처가 아니다.</span></td>
+            <td class="ours"><span class="fit build">직접 만들어야 함</span><span class="why">개인 허브의 Slack 수집기를 다시 쓴다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">공유 Notion 수집</th>
+            <td><span class="fit yes">있음</span><span class="why">Notion 커넥터.</span></td>
+            <td><span class="fit yes">있음</span><span class="why">자동 동기화되는 Notion 데이터 소스.</span></td>
+            <td class="ours"><span class="fit build">직접 만들어야 함</span><span class="why">Notion 공식 API.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Google Drive 폴더와 GitHub 저장소 수집</th>
+            <td><span class="fit yes">있음</span><span class="why">Google Drive와 GitHub 커넥터.</span></td>
+            <td><span class="fit build">직접 만들어야 함</span><span class="why">둘 다 데이터 소스 목록에 없다. GitLab과 페이슈 드라이브는 있다.</span></td>
+            <td class="ours"><span class="fit build">직접 만들어야 함</span><span class="why">Drive API, 저장소는 git.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">출처가 들어올 때마다 나아지는 위키</th>
+            <td><span class="fit no">맞지 않음</span><span class="why">검색하고 답할 뿐이다. 페이지로 다시 쓰지 않는다.</span></td>
+            <td><span class="fit yes">있음</span><span class="why">요약, 개체, 개념 페이지가 서로 연결된다.</span></td>
+            <td class="ours"><span class="fit build">직접 만들어야 함</span><span class="why">봇의 LLM 단계. 어디까지 쓸지는 아직 열려 있다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">원본의 정확한 위치를 가리킴</th>
+            <td><span class="fit part">일부</span><span class="why">문서와 조각을 인용하고, 원본으로 링크한다.</span></td>
+            <td><span class="fit part">일부</span><span class="why">페이지마다 근거가 된 문서와 조각을 기록한다.</span></td>
+            <td class="ours"><span class="fit build">직접 만들어야 함</span><span class="why">Slack 시각, Notion 블록 ID, PDF 쪽, 커밋과 줄 범위.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">출처가 지워진 뒤에도 원본 유지</th>
+            <td><span class="fit no">맞지 않음</span><span class="why">출처에서 사라진 문서는 정리 주기에 색인에서 빠진다. 기본 7일.</span></td>
+            <td><span class="fit part">일부</span><span class="why">올린 파일은 남는다. 위키 이력은 상한이 있고, 지식 베이스를 지우면 함께 사라진다.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">내용 해시가 붙은 사본은 git이 지우지 않는다. 50MB가 넘는 파일은 링크만 둔다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">각자 에이전트가 파일로 읽음</th>
+            <td><span class="fit no">맞지 않음</span><span class="why">에이전트는 MCP로 Onyx를 호출하고 검색 결과를 받는다.</span></td>
+            <td><span class="fit part">일부</span><span class="why">에이전트는 <code>wiki_read_page</code>, <code>grep_chunks</code> 같은 MCP 도구를 호출한다.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">clone에서 Read와 Grep.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">질문은 각자 구독으로 처리</th>
+            <td><span class="fit part">일부</span><span class="why">자체 호스팅은 로컬 모델을 쓸 수 있어 공유 API 요금은 피할 수 있다. 그래도 모든 질문이 서버의 모델 하나로 간다.</span></td>
+            <td><span class="fit part">일부</span><span class="why">로컬 모델은 같다. 위키 생성은 그 서버에서 추가로 모델을 쓴다.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">각자 Claude Code나 Codex가 답한다. 모델이 필요한 것은 봇의 정리 단계뿐이다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">직원 수정은 페이지 담당자 검토</th>
+            <td><span class="fit no">맞지 않음</span><span class="why">고칠 위키 페이지가 없다.</span></td>
+            <td><span class="fit part">일부</span><span class="why">소유자와 관리자가 페이지를 고치고, 이력과 되돌리기가 있다. 승인 단계는 없다.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">Pull request. CODEOWNERS가 페이지 담당자를 지정한다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">회사 데이터가 우리가 운영하는 기계에 있음</th>
+            <td><span class="fit yes">있음</span><span class="why">자체 호스팅이고 에어갭도 된다. 색인, 데이터베이스, 처리가 우리 환경에 남는다.</span></td>
+            <td><span class="fit yes">있음</span><span class="why">자체 호스팅. README는 인스턴스를 공개 인터넷에 두지 말라고 한다.</span></td>
+            <td class="ours"><span class="fit part">일부</span><span class="why">위키는 우리 비공개 GitHub 조직에 있고, git을 안으로 옮기지 않는 한 GitHub 서버에 있다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">회사 사람만 접근</th>
+            <td><span class="fit yes">있음</span><span class="why">사설망과 Community Edition의 SSO 하나.</span></td>
+            <td><span class="fit yes">있음</span><span class="why">사설망, 기본 로그인, OIDC.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">GitHub 조직의 비공개 저장소.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">나중에 경영진 전용 공간</th>
+            <td><span class="fit part">일부</span><span class="why">자체 호스팅이어도 사용자 그룹과 출처 권한 복사는 유료 Business다. Community Edition은 커넥터를 인스턴스 전원에게만 열 수 있다.</span></td>
+            <td><span class="fit yes">있음</span><span class="why">역할이 있는 워크스페이스나 지식 베이스를 나눈다.</span></td>
+            <td class="ours"><span class="fit part">일부</span><span class="why">저장소를 하나 더 둔다. 항목마다 <code>visibility</code> 필드는 이미 둔다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">사람과 프로젝트의 연결을 봄</th>
+            <td><span class="fit no">맞지 않음</span><span class="why">기능 목록에 그래프가 없다.</span></td>
+            <td><span class="fit yes">있음</span><span class="why">UI의 위키 그래프. Neo4j는 선택 추가다.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">clone을 Obsidian으로 연다. 링크와 담당자 필드가 그래프가 된다.</span></td>
+          </tr>
+          <tr>
+            <th scope="row">운영할 애플리케이션 서버가 없음</th>
+            <td><span class="fit no">맞지 않음</span><span class="why">자체 호스팅은 우리가 띄운다는 뜻이다. 표준 모드는 색인, 워커, Redis, MinIO, 로컬 모델이면 모델 서버다. Lite는 채팅만 되고 색인은 없다.</span></td>
+            <td><span class="fit no">맞지 않음</span><span class="why">자체 호스팅은 우리가 띄운다는 뜻이다. Docker Compose는 API, UI, Postgres, 벡터 데이터베이스다. Lite는 바이너리 하나지만 여전히 서비스다.</span></td>
+            <td class="ours"><span class="fit yes">있음</span><span class="why">GitHub가 저장소를 보관하고 Actions가 봇을 돌린다. 앱 서버는 없다.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="detail-h">
+    <h2 id="detail-h">나란히 보기</h2>
+    <p class="lede prose">주제별로 묶은 전체 비교다. 버튼으로 한 주제만 볼 수 있다.</p>
+    <div class="controls" role="group" aria-label="주제 표시">
+      <button type="button" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" data-filter="what" aria-pressed="false">무엇인가</button>
+      <button type="button" data-filter="in" aria-pressed="false">데이터 수집</button>
+      <button type="button" data-filter="model" aria-pressed="false">지식 보관</button>
+      <button type="button" data-filter="read" aria-pressed="false">읽고 쓰기</button>
+      <button type="button" data-filter="access" aria-pressed="false">접근</button>
+      <button type="button" data-filter="ops" aria-pressed="false">운영</button>
+    </div>
+    <div class="table-wrap">
+      <table id="detail">
+        <thead>
+          <tr><th scope="col">주제</th><th scope="col">Onyx</th><th scope="col">WeKnora</th><th scope="col" class="ours">우리 저장소</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group" data-g="what"><th colspan="4" scope="colgroup">무엇인가</th></tr>
+          <tr data-g="what">
+            <th scope="row">한 줄 요약</th>
+            <td>자체 호스팅 검색과 채팅. Community Edition이 무료 MIT 설치다. 유료 Business 기능도 자체 호스팅할 수 있고, 그 기능이 결론을 바꿀 때만 이 문서에서 구분한다.</td>
+            <td>자체 호스팅 지식 프레임워크. 검색, 에이전트, 위키가 모두 우리 환경에서 돈다. MIT 저장소가 역할까지 포함한 제품 전체다.</td>
+            <td class="ours">출처가 붙은 마크다운 git 저장소. 봇이 갱신하고, 각자 에이전트가 읽는다.</td>
+          </tr>
+          <tr data-g="what">
+            <th scope="row">중심 아이디어</th>
+            <td>맞는 조각을 빨리 찾는 것. README는 에이전트가 MCP를 여러 번 뒤지는 방식의 대체재라고 설명한다.</td>
+            <td>올리거나 동기화한 문서를 답변, 에이전트 작업, 자동으로 유지되는 위키로 만드는 것.</td>
+            <td class="ours">파일이 제품이다. Karpathy의 <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a>와 같은 구조다. 원본, 정리된 위키, 지침 파일.</td>
+          </tr>
+          <tr data-g="what">
+            <th scope="row">라이선스</th>
+            <td>Community Edition은 MIT이고 무료로 자체 호스팅하는 버전이다. Business와 Enterprise는 유료 추가분이다. Onyx에 요청하면 자체 호스팅할 수 있고, Onyx Cloud에는 기본으로 들어 있다.</td>
+            <td>MIT.</td>
+            <td class="ours">우리 것. 플랫폼에 의존하지 않는다.</td>
+          </tr>
+
+          <tr class="group" data-g="in"><th colspan="4" scope="colgroup">데이터 수집</th></tr>
+          <tr data-g="in">
+            <th scope="row">출처</th>
+            <td>커넥터 50개 이상. Slack, Notion, Google Drive, GitHub, Confluence, Jira, Linear, Gmail, 웹 스크레이퍼, 파일 업로드.</td>
+            <td>페이슈 위키와 드라이브, Lark, Confluence, GitLab, 텐센트 IMA, Notion, 유크, 딩톡 문서, Seafile, RSS, 파일 업로드(PDF, Office, 이미지 등).</td>
+            <td class="ours">공개 Slack 채널, 공유 Notion, 지정한 Drive 폴더, GitHub 저장소, 문서 URL. 출처 종류는 더 넣을 수 있다.</td>
+          </tr>
+          <tr data-g="in">
+            <th scope="row">Slack</th>
+            <td>색인 커넥터가 있고, 질문을 받는 Slack 봇도 있다.</td>
+            <td>채팅 채널로만 있다. 채널 기록은 가져오지 않는다.</td>
+            <td class="ours">주 출처. 개인 허브의 수집기를 쓰고, 허용한 채널만 읽는다.</td>
+          </tr>
+          <tr data-g="in">
+            <th scope="row">동기화</th>
+            <td>기본은 30분마다 갱신하고, 사라진 문서는 7일마다 정리한다. 큰 출처의 첫 전체 동기화는 며칠이 걸릴 수 있다.</td>
+            <td>데이터 소스는 자동 동기화. 위키 생성은 대기열에서 뒤에서 돈다.</td>
+            <td class="ours">GitHub Actions 예약 실행. 바뀐 것만 커밋한다.</td>
+          </tr>
+          <tr data-g="in">
+            <th scope="row">자격 증명</th>
+            <td>커넥터마다 저장하고, 저장 시 암호화한다.</td>
+            <td>데이터 소스마다 저장하고, AES-256-GCM으로 암호화한다.</td>
+            <td class="ours">처음에는 담당자 토큰을 GitHub secrets에 둔다. 직원은 토큰을 다루지 않는다.</td>
+          </tr>
+
+          <tr class="group" data-g="model"><th colspan="4" scope="colgroup">지식 보관</th></tr>
+          <tr data-g="model">
+            <th scope="row">저장</th>
+            <td>우리 기계의 데이터베이스, 키워드·벡터 색인, 블롭 저장소.</td>
+            <td>우리 기계의 Postgres(또는 지원하는 다른 데이터베이스), 벡터 저장소, 객체 저장소.</td>
+            <td class="ours">git의 마크다운. 큰 원본은 객체 저장소에 두고 해시로 가리킨다.</td>
+          </tr>
+          <tr data-g="model">
+            <th scope="row">정리된 페이지</th>
+            <td>없다. 답은 질문할 때 조립한다.</td>
+            <td>파이프라인이 요약, 개체, 개념, 색인 페이지를 쓴다. 에이전트는 종합·비교 페이지를 더할 수 있다. 얼마나 뽑을지는 고를 수 있다.</td>
+            <td class="ours">아직 결정 전. 항목마다 요약과 태그만 쓸지, 프로젝트·인물 페이지까지 갱신할지.</td>
+          </tr>
+          <tr data-g="model">
+            <th scope="row">인용</th>
+            <td>원본 문서와 해당 대목, 그리고 원본 링크.</td>
+            <td>페이지마다 근거 문서와 조각을 기록한다.</td>
+            <td class="ours">문장마다 정확한 위치. Slack 채널·시각·퍼머링크, Notion 블록 ID, PDF 쪽, 커밋과 줄 범위, URL과 수집 시각.</td>
+          </tr>
+          <tr data-g="model">
+            <th scope="row">출처가 사라지면</th>
+            <td>다음 정리 때 색인에서 빠진다.</td>
+            <td>올린 파일은 남는다. 위키 이력은 200판까지이고, 그보다 오래된 판은 잘린다.</td>
+            <td class="ours">원본 사본은 남는다. 바뀌면 새 버전이 되고, 이전 버전은 지우지 않는다.</td>
+          </tr>
+          <tr data-g="model">
+            <th scope="row">이력</th>
+            <td>색인에는 페이지 이력이 없다. 자체 호스팅에서 질문 이력은 Business 추가 기능이다.</td>
+            <td>페이지 수정 이력, 차이 비교, 되돌리기. 지식 베이스마다 활동 기록.</td>
+            <td class="ours">git 이력과 pull request.</td>
+          </tr>
+
+          <tr class="group" data-g="read"><th colspan="4" scope="colgroup">읽고 쓰기</th></tr>
+          <tr data-g="read">
+            <th scope="row">질문하는 곳</th>
+            <td>웹·데스크톱 앱, Slack·Discord 봇, 크롬 확장, 임베드 위젯, MCP 서버.</td>
+            <td>웹 UI, 메신저 봇(위챗 워크, 페이슈, Slack, 텔레그램 등), 임베드 위젯, CLI, MCP 서버.</td>
+            <td class="ours">각자 코딩 에이전트. 저장소의 <code>AGENTS.md</code>를 따른다.</td>
+          </tr>
+          <tr data-g="read">
+            <th scope="row">코딩 에이전트가 받는 것</th>
+            <td>그 사람의 권한으로 Onyx 색인을 검색하는 MCP 도구.</td>
+            <td>엔드포인트별 MCP 도구. 검색·읽기(<code>search_knowledge</code>, <code>grep_chunks</code>, <code>read_document</code>), <code>ask</code>, 위키(<code>wiki_search</code>, <code>wiki_read_page</code>, <code>wiki_index</code>). 기본 분당 60회.</td>
+            <td class="ours">폴더 전체. Read, Grep, Glob, 그리고 변경을 보는 git log.</td>
+          </tr>
+          <tr data-g="read">
+            <th scope="row">직원이 지식을 넣는 방법</th>
+            <td>관리자가 커넥터를 추가하거나, 누군가 파일을 올린다.</td>
+            <td>업로드하거나 URL을 가져온다. 소유자와 관리자가 앱에서 위키 페이지를 직접 고친다.</td>
+            <td class="ours">자료를 담은 pull request. 페이지 담당자가 승인하기 전에는 반영되지 않는다.</td>
+          </tr>
+
+          <tr class="group" data-g="access"><th colspan="4" scope="colgroup">접근</th></tr>
+          <tr data-g="access">
+            <th scope="row">로그인</th>
+            <td>자체 호스팅 Community Edition은 SSO 하나. Google, OIDC, SAML 중 하나. 두 번째 제공자는 Business.</td>
+            <td>기본 로그인과 OIDC.</td>
+            <td class="ours">GitHub 조직 멤버십.</td>
+          </tr>
+          <tr data-g="access">
+            <th scope="row">권한</th>
+            <td>Community Edition에서 커넥터는 인스턴스 전원에게 보인다. 그룹을 지정하거나 Slack·Drive의 문서별 권한을 복사하는 것은 Business이고, 그 에디션을 자체 호스팅해도 같다.</td>
+            <td>역할 넷(Owner, Admin, Contributor, Viewer), 지식 베이스별 소유, 워크스페이스 감사 로그. 전부 무료.</td>
+            <td class="ours">모두가 모두를 본다. 경영진 전용은 저장소를 따로 둔다.</td>
+          </tr>
+          <tr data-g="access">
+            <th scope="row">볼 위험</th>
+            <td>비공개 데이터까지 읽는 커넥터를 "전원"으로 두면 모든 사용자에게 보인다.</td>
+            <td>README가 인터넷에 노출하지 말라고 한다.</td>
+            <td class="ours">개인 토큰은 DM까지 읽는다. git은 지우지 못한다. 그래서 봇에는 허용 목록과 커밋 전 비밀 검사가 필요하다.</td>
+          </tr>
+
+          <tr class="group" data-g="ops"><th colspan="4" scope="colgroup">운영</th></tr>
+          <tr data-g="ops">
+            <th scope="row">우리가 띄우는 것</th>
+            <td>자체 호스팅 설치를 우리가 운영한다. Docker, Kubernetes, 또는 Helm. 표준 모드는 색인, 워커, Redis, MinIO, 모델이 로컬이면 모델 서버.</td>
+            <td>자체 호스팅 설치를 우리가 운영한다. Docker Compose 또는 Helm. Neo4j, MinIO, 추적은 선택. Lite는 외부 데이터베이스 없는 바이너리 하나.</td>
+            <td class="ours">GitHub Actions 워크플로 하나와 저장소.</td>
+          </tr>
+          <tr data-g="ops">
+            <th scope="row">모델 비용</th>
+            <td>같은 기계의 모델(이미 있는 GPU, 또는 Ollama)이거나 붙인 API 키 하나. 모든 사람의 질문이 그 공유 모델을 쓴다.</td>
+            <td>같은 선택. 질문과 위키 생성이 둘 다 그 공유 모델을 쓴다.</td>
+            <td class="ours">답은 각자 요금제. 봇의 정리 단계용 모델 하나는 아직 정하지 않았다.</td>
+          </tr>
+          <tr data-g="ops">
+            <th scope="row">아직 만들 것</th>
+            <td>원본 보존, 문장 단위 인용, 직원 수정 검토, 위키 층.</td>
+            <td>Slack, Google Drive, GitHub 출처. 문장 단위 인용. 페이지 담당자 검토. 오래 남는 원본.</td>
+            <td class="ours">봇. 커넥터, 마크다운 작성, LLM 단계, 허용 목록, 비밀 검사.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="pick-h">
+    <h2 id="pick-h">각각이 맞는 때</h2>
+    <div class="picks">
+      <div class="pick">
+        <h3>Onyx를 고를 때</h3>
+        <ul>
+          <li>코딩 에이전트 없이 브라우저나 Slack에서 묻고 싶다.</li>
+          <li>각자 원본 앱에서 보던 것만 보게 하고 싶다. 그것은 자체 호스팅 Business 추가 기능이고 Community Edition이 아니다.</li>
+          <li>커넥터 50개 이상이 지금 필요하고, 쌓이는 페이지는 필요 없다.</li>
+        </ul>
+      </div>
+      <div class="pick">
+        <h3>WeKnora를 고를 때</h3>
+        <ul>
+          <li>그래프와 되돌리기가 있는 위키를 대신 만들어 주고, 자체 호스팅 서버를 우리가 운영할 수 있다.</li>
+          <li>자료의 대부분이 Slack이 아니라 업로드, Notion, Confluence로 들어온다.</li>
+          <li>역할과 워크스페이스가 지금 필요하고, 무료여야 한다.</li>
+        </ul>
+      </div>
+      <div class="pick ours">
+        <h3>우리 저장소를 고를 때</h3>
+        <ul>
+          <li>모두가 이미 코딩 에이전트를 쓴다. 지금 전제는 Claude Code 10명, Codex 10명이다.</li>
+          <li>출처가 지워져도 원본이 남아야 하고, 인용이 정확한 위치를 가리켜야 한다.</li>
+          <li>각자 요금제가 자기 질문에 답하고, 애플리케이션 서버는 두고 싶지 않다. 대가는 파일이 우리가 운영하는 기계가 아니라 GitHub에 있다는 점이다.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="prose" style="margin-top:22px">나중에 겹쳐 쓸 수 있다. Onyx가 우리 GitHub 저장소를 출처 하나로 색인하면, 저장소를 바꾸지 않고 브라우저 채팅을 붙일 수 있다.</p>
+  </section>
+
+  <section aria-labelledby="open-h">
+    <div class="open">
+      <h2 id="open-h">우리 쪽에서 아직 열린 것</h2>
+      <ol>
+        <li>봇이 LLM으로 어디까지 쓸지. 항목마다 요약과 태그만 할지, Karpathy 위키와 WeKnora 위키 모드처럼 프로젝트·인물 페이지까지 갱신할지.</li>
+        <li>봇의 LLM 단계를 누구의 키나 요금제로 돌릴지. Claude나 Codex 요금제를 CI에서 쓰는 것이 약관상 되는지도 확인하지 않았다.</li>
+        <li>Antigravity가 <code>AGENTS.md</code>를 읽는지. Codex, Cursor, OpenCode는 읽는다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="src-h">
+    <h2 id="src-h">출처와 한계</h2>
+    <details>
+      <summary>Onyx</summary>
+      <ul>
+        <li><a href="https://github.com/onyx-dot-app/onyx">저장소 README</a>: 기능, 접속 방법, 배포 방식, 라이선스.</li>
+        <li><a href="https://docs.onyx.app/admins/connectors/overview">커넥터 개요</a>: 커넥터 목록, 접근 설정, 동기화·정리 기본값, 권한을 복사하는 커넥터.</li>
+        <li><a href="https://docs.onyx.app/deployment/overview">배포 개요</a>: 자체 호스팅용 Docker, Kubernetes, Helm.</li>
+        <li><a href="https://docs.onyx.app/deployment/miscellaneous/enterprise_edition">에디션</a>: Community는 무료 오픈 소스. Business와 Enterprise가 보안·관리 기능을 더한다. 그 에디션의 자체 호스팅 체험은 요청이 필요하고, Onyx Cloud에는 포함된다.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>WeKnora</summary>
+      <ul>
+        <li><a href="https://github.com/Tencent/WeKnora">저장소 README</a>: 자체 호스팅 Docker Compose와 Helm, 데이터 소스, 역할, MIT. 위챗 호스팅은 별도 선택이고 이 문서의 비교 대상이 아니다.</li>
+        <li><a href="https://github.com/Tencent/WeKnora/blob/main/website-docs/03-features/14-wiki.md">위키 기능 문서</a>: 페이지 종류, 인용, 이력 상한, 삭제 동작.</li>
+        <li><a href="https://github.com/Tencent/WeKnora/blob/main/website-docs/03-features/08-mcp.md">MCP 문서</a>: 엔드포인트 도구, 범위, 호출 제한.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>확인하지 않은 것</summary>
+      <ul>
+        <li>Onyx와 WeKnora를 설치하거나 실행하지 않았다. 내용은 문서에서 왔다.</li>
+        <li>실제 Slack 워크스페이스와 한국어에서 얼마나 잘 되는지.</li>
+        <li>Onyx 커넥터를 프레임워크 밖에서 따로 쓸 수 있는지.</li>
+        <li>LICENSE 파일을 한 줄씩 읽지는 않았다. Onyx 유료 기능은 라이선스가 다른 별도 디렉터리에 있다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>newnal-ai-hub 설계 논의용. 2026년 12월 1일.</footer>
+</main>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.controls button');
+    var rows = document.querySelectorAll('#detail tbody tr');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        rows.forEach(function (r) {
+          r.hidden = !(f === 'all' || r.getAttribute('data-g') === f);
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
+
